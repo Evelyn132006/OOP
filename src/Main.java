@@ -1,47 +1,64 @@
 import exceptions.DateInvalideException;
+
+import model.Clasa;
+import model.Elev;
+import model.Evaluabil;
 import model.Materie;
-import model.OraCurs;
-import model.Orar;
+import model.Nota;
 import model.Profesor;
-import model.Sala;
+
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 public class Main {
     public static void main(String[] args) {
         try {
-            Profesor profMate = new Profesor(101, "Ionescu", "Vlad", "vlad.ionescu@scoala.ro", "Matematica");
-            Profesor profInfo = new Profesor(102, "Marin", "Ioana", "ioana.marin@scoala.ro", "Informatica");
+            Profesor diriginte = new Profesor(101, "Ionescu", "Vlad", "vlad.ionescu@scoala.ro", "Matematica");
+            Clasa clasa10A = new Clasa("10A", diriginte);
 
             Materie mate = new Materie("MAT", "Matematica", 4);
-            Materie info = new Materie("INFO", "Informatica", 3);
+            Materie romana = new Materie("ROM", "Limba romana", 3);
 
-            Sala sala101 = new Sala("A101", 30, "Sala curs");
-            Sala lab1 = new Sala("L1", 24, "Laborator informatica");
+            Elev elev1 = new Elev(1, "Popescu", "Ana", "ana.popescu@scoala.ro", "10A");
+            elev1.adaugaNota(mate, new Nota(8, LocalDate.of(2026, 10, 12), "Test"));
+            elev1.adaugaNota(mate, new Nota(10, LocalDate.of(2026, 11, 20), "Lucrare"));
+            elev1.adaugaNota(romana, new Nota(8, LocalDate.of(2026, 12, 5), "Eseu"));
 
-            Orar orar = new Orar();
-            // Adaugam intentionat Marti inainte de Luni ca sa vedem sortarea automata
-            orar.adaugaOra(new OraCurs("Marti", 10, 12, info, profInfo, lab1, "10A"));
-            orar.adaugaOra(new OraCurs("Luni", 8, 9, mate, profMate, sala101, "10A"));
-            orar.adaugaOra(new OraCurs("Luni", 9, 10, info, profInfo, lab1, "10B"));
+            Elev elev2 = new Elev(2, "Dumitrescu", "Mihai", "mihai.dumitrescu@scoala.ro", "10A");
+            elev2.adaugaNota(mate, new Nota(10, LocalDate.of(2026, 11, 15), "Lucrare"));
 
-            System.out.println("Orar complet (sortat)");
-            for (OraCurs o : orar.getOre()) {
-                System.out.println(" - " + o);
+            Elev elev3 = new Elev(3, "Vasilescu", "Elena", "elena.vasilescu@scoala.ro", "10A");
+
+            clasa10A.adaugaElev(elev1);
+            clasa10A.adaugaElev(elev2);
+            clasa10A.adaugaElev(elev3);
+
+            System.out.println("Clasa");
+            System.out.println(clasa10A);
+            for (Elev e : clasa10A.getElevi()) {
+                System.out.println(" - " + e);
             }
 
-            System.out.println("Orar clasa 10A");
-            for (OraCurs o : orar.getOrePentruClasa("10A")) {
-                System.out.println(" - " + o);
+            // Polimorfism cu toate cele 3 implementari ale interfetei Evaluabil
+            List<Evaluabil> evaluabile = new ArrayList<>();
+            evaluabile.add(elev1);
+            evaluabile.add(clasa10A);
+            evaluabile.add(elev1.getSituatiiMaterii().get(0));
+
+            System.out.println("Polimorfism Evaluabil (3 implementari)");
+            for (Evaluabil ev : evaluabile) {
+                System.out.println("Medie: " + String.format("%.2f", ev.calculeazaMedia()) + " (" + ev.obtineCalificativ() + ")");
             }
 
-            System.out.println("Orar prof. Marin (ID 102)");
-            for (OraCurs o : orar.getOrePentruProfesor(102)) {
-                System.out.println(" - " + o);
-            }
+            // Test eliminare elev
+            clasa10A.eliminaElev(3);
+            System.out.println("Elevi ramasi dupa eliminare: " + clasa10A.getNumarElevi());
 
-            // Test conflict: aceeasi sala A101, Luni 8-9 => arunca DateInvalideException
-            orar.adaugaOra(new OraCurs("Luni", 8, 9, info, profInfo, sala101, "10B"));
+            // Test duplicat -> arunca DateInvalideException
+            clasa10A.adaugaElev(elev1);
         } catch (DateInvalideException e) {
-            System.out.println("Eroare: " + e.getMessage());
+            System.out.println("Eroare de validare: " + e.getMessage());
         }
     }
 }
