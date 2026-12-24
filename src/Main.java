@@ -1,64 +1,70 @@
 import exceptions.DateInvalideException;
-
+import exceptions.EntitateNegasitaException;
 import model.Clasa;
 import model.Elev;
-import model.Evaluabil;
 import model.Materie;
-import model.Nota;
+import model.OraCurs;
 import model.Profesor;
+import model.Sala;
+import service.ScoalaService;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.List;
 
 public class Main {
     public static void main(String[] args) {
         try {
-            Profesor diriginte = new Profesor(101, "Ionescu", "Vlad", "vlad.ionescu@scoala.ro", "Matematica");
-            Clasa clasa10A = new Clasa("10A", diriginte);
+            ScoalaService scoala = new ScoalaService();
 
-            Materie mate = new Materie("MAT", "Matematica", 4);
-            Materie romana = new Materie("ROM", "Limba romana", 3);
+            Profesor profMate = new Profesor(101, "Ionescu", "Vlad", "vlad.ionescu@scoala.ro", "Matematica");
+            Profesor profInfo = new Profesor(102, "Marin", "Ioana", "ioana.marin@scoala.ro", "Informatica");
+            scoala.adaugaProfesor(profMate);
+            scoala.adaugaProfesor(profInfo);
 
-            Elev elev1 = new Elev(1, "Popescu", "Ana", "ana.popescu@scoala.ro", "10A");
-            elev1.adaugaNota(mate, new Nota(8, LocalDate.of(2026, 10, 12), "Test"));
-            elev1.adaugaNota(mate, new Nota(10, LocalDate.of(2026, 11, 20), "Lucrare"));
-            elev1.adaugaNota(romana, new Nota(8, LocalDate.of(2026, 12, 5), "Eseu"));
+            scoala.adaugaMaterie(new Materie("MAT", "Matematica", 4));
+            scoala.adaugaMaterie(new Materie("ROM", "Limba romana", 3));
+            scoala.adaugaSala(new Sala("A101", 30, "Sala curs"));
+            scoala.adaugaClasa(new Clasa("10A", profMate));
+            scoala.adaugaClasa(new Clasa("10B", profInfo));
 
-            Elev elev2 = new Elev(2, "Dumitrescu", "Mihai", "mihai.dumitrescu@scoala.ro", "10A");
-            elev2.adaugaNota(mate, new Nota(10, LocalDate.of(2026, 11, 15), "Lucrare"));
+            scoala.adaugaElev(new Elev(1, "Popescu", "Ana", "ana.popescu@scoala.ro", "10A"));
+            scoala.adaugaElev(new Elev(2, "Dumitrescu", "Mihai", "mihai.dumitrescu@scoala.ro", "10A"));
 
-            Elev elev3 = new Elev(3, "Vasilescu", "Elena", "elena.vasilescu@scoala.ro", "10A");
+            scoala.adaugaNotaElev(1, "MAT", 8, LocalDate.of(2026, 10, 12), "Test");
+            scoala.adaugaNotaElev(1, "MAT", 10, LocalDate.of(2026, 11, 20), "Lucrare");
+            scoala.adaugaNotaElev(2, "ROM", 8, LocalDate.of(2026, 12, 5), "Eseu");
 
-            clasa10A.adaugaElev(elev1);
-            clasa10A.adaugaElev(elev2);
-            clasa10A.adaugaElev(elev3);
+            scoala.adaugaAbsentaElev(1, "MAT", LocalDate.of(2026, 11, 3));
+            scoala.motiveazaAbsentaElev(1, 0);
 
-            System.out.println("Clasa");
-            System.out.println(clasa10A);
-            for (Elev e : clasa10A.getElevi()) {
+            scoala.adaugaOraInOrar("Luni", 8, 9, "MAT", 101, "A101", "10A");
+
+            System.out.println("Elevi:");
+            for (Elev e : scoala.getTotiElevii()) {
                 System.out.println(" - " + e);
             }
 
-            // Polimorfism cu toate cele 3 implementari ale interfetei Evaluabil
-            List<Evaluabil> evaluabile = new ArrayList<>();
-            evaluabile.add(elev1);
-            evaluabile.add(clasa10A);
-            evaluabile.add(elev1.getSituatiiMaterii().get(0));
+            System.out.println("Media generala scoala: "
+                    + String.format("%.2f", scoala.calculeazaMediaGeneralaScoala()));
 
-            System.out.println("Polimorfism Evaluabil (3 implementari)");
-            for (Evaluabil ev : evaluabile) {
-                System.out.println("Medie: " + String.format("%.2f", ev.calculeazaMedia()) + " (" + ev.obtineCalificativ() + ")");
+            System.out.println("Cautare dupa 'pop':");
+            for (Elev e : scoala.cautaEleviDupaNume("pop")) {
+                System.out.println(" - " + e.getNume() + " " + e.getPrenume());
             }
 
-            // Test eliminare elev
-            clasa10A.eliminaElev(3);
-            System.out.println("Elevi ramasi dupa eliminare: " + clasa10A.getNumarElevi());
+            System.out.println("Orar:");
+            for (OraCurs o : scoala.getOrarComplet()) {
+                System.out.println(" - " + o);
+            }
 
-            // Test duplicat -> arunca DateInvalideException
-            clasa10A.adaugaElev(elev1);
-        } catch (DateInvalideException e) {
-            System.out.println("Eroare de validare: " + e.getMessage());
+            // Mutare elev dintr-o clasa in alta
+            scoala.modificaClasaElev(1, "10B");
+            System.out.println("Dupa mutare: 10A are " + scoala.cautaClasa("10A").getNumarElevi()
+                    + " elev(i), 10B are " + scoala.cautaClasa("10B").getNumarElevi() + " elev(i).");
+
+            // Test EntitateNegasitaException
+            scoala.cautaElev(999);
+        } catch (DateInvalideException | EntitateNegasitaException e) {
+            System.out.println("Eroare asteptata: " + e.getMessage());
         }
     }
 }
