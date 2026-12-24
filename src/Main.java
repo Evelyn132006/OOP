@@ -1,58 +1,47 @@
 import exceptions.DateInvalideException;
-import model.Absenta;
-import model.Elev;
-import model.Evaluabil;
 import model.Materie;
-import model.Nota;
-import model.SituatieMaterie;
-
-import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.List;
+import model.OraCurs;
+import model.Orar;
+import model.Profesor;
+import model.Sala;
 
 public class Main {
     public static void main(String[] args) {
         try {
-            Elev elev1 = new Elev(1, "Popescu", "Ana", "ana.popescu@scoala.ro", "10A");
+            Profesor profMate = new Profesor(101, "Ionescu", "Vlad", "vlad.ionescu@scoala.ro", "Matematica");
+            Profesor profInfo = new Profesor(102, "Marin", "Ioana", "ioana.marin@scoala.ro", "Informatica");
+
             Materie mate = new Materie("MAT", "Matematica", 4);
-            Materie romana = new Materie("ROM", "Limba romana", 3);
+            Materie info = new Materie("INFO", "Informatica", 3);
 
-            // Adaugam note la doua materii
-            elev1.adaugaNota(mate, new Nota(8, LocalDate.of(2026, 10, 12), "Test"));
-            elev1.adaugaNota(mate, new Nota(10, LocalDate.of(2026, 11, 20), "Lucrare"));
-            elev1.adaugaNota(romana, new Nota(8, LocalDate.of(2026, 12, 5), "Eseu"));
+            Sala sala101 = new Sala("A101", 30, "Sala curs");
+            Sala lab1 = new Sala("L1", 24, "Laborator informatica");
 
-            // Adaugam doua absente si motivam una
-            Absenta abs1 = new Absenta(mate, LocalDate.of(2026, 11, 3));
-            Absenta abs2 = new Absenta(romana, LocalDate.of(2026, 11, 10));
-            abs1.motiveaza();
-            elev1.adaugaAbsenta(abs1);
-            elev1.adaugaAbsenta(abs2);
+            Orar orar = new Orar();
+            // Adaugam intentionat Marti inainte de Luni ca sa vedem sortarea automata
+            orar.adaugaOra(new OraCurs("Marti", 10, 12, info, profInfo, lab1, "10A"));
+            orar.adaugaOra(new OraCurs("Luni", 8, 9, mate, profMate, sala101, "10A"));
+            orar.adaugaOra(new OraCurs("Luni", 9, 10, info, profInfo, lab1, "10B"));
 
-            System.out.println("Elev");
-            System.out.println(elev1);
-
-            System.out.println("Situatii pe materii");
-            for (SituatieMaterie s : elev1.getSituatiiMaterii()) {
-                System.out.println(" - " + s);
+            System.out.println("Orar complet (sortat)");
+            for (OraCurs o : orar.getOre()) {
+                System.out.println(" - " + o);
             }
 
-            System.out.println("Absente");
-            for (Absenta a : elev1.getAbsente()) {
-                System.out.println(" - " + a);
+            System.out.println("Orar clasa 10A");
+            for (OraCurs o : orar.getOrePentruClasa("10A")) {
+                System.out.println(" - " + o);
             }
 
-            List<Evaluabil> evaluabile = new ArrayList<>();
-            evaluabile.add(elev1);
-            evaluabile.addAll(elev1.getSituatiiMaterii());
-
-            System.out.println("Test polimorfism Evaluabil");
-            for (Evaluabil ev : evaluabile) {
-                System.out.println("Medie: " + String.format("%.2f", ev.calculeazaMedia())
-                        + " (" + ev.obtineCalificativ() + ")");
+            System.out.println("Orar prof. Marin (ID 102)");
+            for (OraCurs o : orar.getOrePentruProfesor(102)) {
+                System.out.println(" - " + o);
             }
+
+            // Test conflict: aceeasi sala A101, Luni 8-9 => arunca DateInvalideException
+            orar.adaugaOra(new OraCurs("Luni", 8, 9, info, profInfo, sala101, "10B"));
         } catch (DateInvalideException e) {
-            System.out.println("Eroare de validare: " + e.getMessage());
+            System.out.println("Eroare: " + e.getMessage());
         }
     }
 }
