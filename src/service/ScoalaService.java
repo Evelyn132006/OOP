@@ -12,12 +12,16 @@ import model.Orar;
 import model.Persoana;
 import model.Profesor;
 import model.Sala;
-
+import model.Evaluabil;
+import model.SituatieMaterie;
+import java.util.LinkedHashMap;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+
+
 
 public class ScoalaService {
     private Map<Integer, Persoana> persoane = new TreeMap<>();
@@ -263,5 +267,35 @@ public class ScoalaService {
             }
         }
         return rezultat;
+    }
+
+    ///Metode supraincarcate (folosesc automat data de azi)
+
+    public void adaugaNotaElev(int idElev, String codMaterie, int valoare, String observatie)
+            throws EntitateNegasitaException, DateInvalideException {
+        adaugaNotaElev(idElev, codMaterie, valoare, LocalDate.now(), observatie);
+    }
+
+    public void adaugaAbsentaElev(int idElev, String codMaterie)
+            throws EntitateNegasitaException, DateInvalideException {
+        adaugaAbsentaElev(idElev, codMaterie, LocalDate.now());
+    }
+
+    ///Raport polimorfic folosind interfata Evaluabil
+
+    public Map<String, Evaluabil> getRaportEvaluari() {
+        Map<String, Evaluabil> raport = new LinkedHashMap<>();
+        for (Clasa c : clase.values()) {
+            raport.put("Clasa " + c.getNume(), c);
+        }
+        for (Elev e : getTotiElevii()) {
+            String numeComplet = e.getNume() + " " + e.getPrenume();
+            raport.put("Elev #" + e.getId() + " - " + numeComplet, e);
+            for (SituatieMaterie s : e.getSituatiiMaterii()) {
+                String numeMaterie = s.toString().split(" \\| ")[0];
+                raport.put("   -> #" + e.getId() + " " + numeComplet + " - " + numeMaterie, s);
+            }
+        }
+        return raport;
     }
 }
