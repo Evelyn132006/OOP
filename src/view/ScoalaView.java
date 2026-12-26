@@ -43,7 +43,7 @@ public class ScoalaView extends JFrame {
 
     public ScoalaView() {
         setTitle("Sistem de Management al Scolii");
-        setSize(960, 590);
+        setSize(1200, 700);
         setMinimumSize(new Dimension(820, 500));
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
