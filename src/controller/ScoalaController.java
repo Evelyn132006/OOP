@@ -138,7 +138,7 @@ public class ScoalaController {
 
         String[] date = view.arataFormular(
                 "Adauga nota pentru elev #" + id,
-                new String[]{"Cod materie (ex. MAT):", "Nota (1-10):", "Data (AAAA-LL-ZZ, gol = azi):", "Observatie:"},
+                new String[]{"Cod materie (ex. MAT):", "Nota (1-10):", "Data (AAAA-LL-ZZ):", "Observatie:"},
                 new String[]{"", "", "", "Test"}
         );
         if (date == null) return;
@@ -169,7 +169,7 @@ public class ScoalaController {
 
         String[] date = view.arataFormular(
                 "Adauga absenta pentru elev #" + id,
-                new String[]{"Cod materie (ex. MAT):", "Data (AAAA-LL-ZZ, gol = azi):"},
+                new String[]{"Cod materie (ex. MAT):", "Data (AAAA-LL-ZZ):"},
                 new String[]{"", ""}
         );
         if (date == null) return;
@@ -307,7 +307,7 @@ public class ScoalaController {
     }
 
     private void adaugaSala() {
-        String[] date = view.arataFormular("Adauga sala", new String[]{"Cod sala (ex. B202):", "Capacitate (1-40, gol = 40):", "Tip sala:"}, null);
+        String[] date = view.arataFormular("Adauga sala", new String[]{"Cod sala (ex. B202):", "Capacitate (1-40):", "Tip sala:"}, null);
         if (date == null) return;
 
         try {
