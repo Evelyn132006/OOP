@@ -43,8 +43,7 @@ public class Main {
                 System.out.println(" - " + e);
             }
 
-            System.out.println("Media generala scoala: "
-                    + String.format("%.2f", scoala.calculeazaMediaGeneralaScoala()));
+            System.out.println("Media generala scoala: " + String.format("%.2f", scoala.calculeazaMediaGeneralaScoala()));
 
             System.out.println("Cautare dupa 'pop':");
             for (Elev e : scoala.cautaEleviDupaNume("pop")) {

@@ -52,7 +52,7 @@ public class OraCurs {
                 return;
             }
         }
-        throw new DateInvalideException("Zi invalida. Foloseste: Luni, Marti, Miercuri, Joi sau Vineri.");
+        throw new DateInvalideException("Zi invalida.");
     }
 
     public int getOraStart() {

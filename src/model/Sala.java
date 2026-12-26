@@ -16,6 +16,10 @@ public class Sala {
         setTip(tip);
     }
 
+    public Sala(String cod, String tip) throws DateInvalideException {
+        this(cod, 40, tip);
+    }
+
     public String getCod() {
         return cod;
     }
@@ -25,8 +29,8 @@ public class Sala {
     }
 
     public void setCapacitate(int capacitate) throws DateInvalideException {
-        if (capacitate <= 0 || capacitate > 200) {
-            throw new DateInvalideException("Capacitatea salii trebuie sa fie intre 1 si 200.");
+        if (capacitate <= 0 || capacitate > 40) {
+            throw new DateInvalideException("Capacitatea salii trebuie sa fie intre 1 si 40.");
         }
         this.capacitate = capacitate;
     }

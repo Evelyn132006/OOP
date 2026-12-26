@@ -20,13 +20,13 @@ public class Orar {
         for (OraCurs existenta : ore) {
             if (existenta.seSuprapuneCaTimp(oraNoua)) {
                 if (existenta.getSala().getCod().equalsIgnoreCase(oraNoua.getSala().getCod())) {
-                    throw new DateInvalideException("Conflict de orar: sala " + oraNoua.getSala().getCod() + " este deja ocupata " + oraNoua.getZi() + " (" + existenta.getOraStart() + ":00-" + existenta.getOraSfarsit() + ":00).");
+                    throw new DateInvalideException("Sala " + oraNoua.getSala().getCod() + " este deja ocupata " + oraNoua.getZi() + " (" + existenta.getOraStart() + ":00-" + existenta.getOraSfarsit() + ":00).");
                 }
                 if (existenta.getProfesor().getId() == oraNoua.getProfesor().getId()) {
-                    throw new DateInvalideException("Conflict de orar: profesorul " + oraNoua.getProfesor().getNume() + " " + oraNoua.getProfesor().getPrenume() + " are deja ora in acest interval.");
+                    throw new DateInvalideException("Profesorul " + oraNoua.getProfesor().getNume() + " " + oraNoua.getProfesor().getPrenume() + " are deja ora in acest interval.");
                 }
                 if (existenta.getClasa().equalsIgnoreCase(oraNoua.getClasa())) {
-                    throw new DateInvalideException("Conflict de orar: clasa " + oraNoua.getClasa() + " are deja ora in acest interval.");
+                    throw new DateInvalideException("Clasa " + oraNoua.getClasa() + " are deja ora in acest interval.");
                 }
             }
         }
